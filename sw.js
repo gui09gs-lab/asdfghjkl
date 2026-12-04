@@ -1,67 +1,341 @@
-// Service worker do Catálogo Interativo Kilews.
-// Páginas e catálogo: tenta a rede primeiro (para receber atualizações) e cai no cache sem internet.
-// Fontes do Google: cache primeiro.
-const VERSAO = "kw-86f5402d99";
+// Service worker do Catálogo Feromax (Kilews · SHI-TEN · Pontas · Estoque).
+// Catálogo, estoque e versão: rede primeiro (para pegar atualizações) e cache sem internet.
+// Pontas, desenhos e vistas: cache primeiro; o que não veio na instalação fica guardado ao abrir.
+const VERSAO = "fx-39406c7e2f";
 const ESSENCIAIS = [
-  "./",
-  "index.html",
-  "catalogo.enc",
-  "manifest.webmanifest",
-  "icons/icon-192.png",
-  "icons/icon-512.png",
-  "icons/maskable-512.png",
-  "icons/apple-touch-icon.png",
-  "icons/favicon-64.png"
+"./",
+"index.html",
+"catalogo.enc.txt",
+"estoque.enc.txt",
+"pontas.json",
+"manifest.webmanifest",
+"icons/apple-touch-icon.png",
+"icons/favicon-64.png",
+"icons/icon-192.png",
+"icons/icon-512.png",
+"icons/maskable-512.png",
+"pontas/cad/adapt-bits-a.svg",
+"pontas/cad/adapt-bits-b.svg",
+"pontas/cad/adapt-bits-mag.svg",
+"pontas/cad/adapt-soq.svg",
+"pontas/cad/bit-allen-14.svg",
+"pontas/cad/bit-allen-516.svg",
+"pontas/cad/bit-allen-716.svg",
+"pontas/cad/bit-fenda-14.svg",
+"pontas/cad/bit-fenda-516.svg",
+"pontas/cad/bit-fenda-716.svg",
+"pontas/cad/bit-pentalob.svg",
+"pontas/cad/bit-ph-516.svg",
+"pontas/cad/bit-ph-716.svg",
+"pontas/cad/bit-ph-quadrado.svg",
+"pontas/cad/bit-ph-rosca.svg",
+"pontas/cad/bit-ph-sext-14.svg",
+"pontas/cad/bit-ph-torn-14.svg",
+"pontas/cad/bit-pz-sext-14.svg",
+"pontas/cad/bit-pz-torn-14.svg",
+"pontas/cad/bit-torqset.svg",
+"pontas/cad/bit-triwing.svg",
+"pontas/cad/bit-tx-14.svg",
+"pontas/cad/bit-tx-516.svg",
+"pontas/cad/bit-tx-716.svg",
+"pontas/cad/bit-tx-furo-14.svg",
+"pontas/cad/bit-tx-rosca.svg",
+"pontas/cad/bit-xzn.svg",
+"pontas/cad/canhao-art-mola.svg",
+"pontas/cad/canhao-art.svg",
+"pontas/cad/canhao-bosch.svg",
+"pontas/cad/canhao-ima.svg",
+"pontas/cad/canhao-tx-int.svg",
+"pontas/cad/canhao.svg",
+"pontas/cad/chave-biela.svg",
+"pontas/cad/chave-l-ribe.svg",
+"pontas/cad/chave-l-tx-longa.svg",
+"pontas/cad/chave-l-tx.svg",
+"pontas/cad/chave-l-xzn.svg",
+"pontas/cad/chave-suporte-cabo.svg",
+"pontas/cad/chave-t-sext.svg",
+"pontas/cad/chave-t-suporte.svg",
+"pontas/cad/chave-t-tx.svg",
+"pontas/cad/chave-z-fenda.svg",
+"pontas/cad/chave-z-ph.svg",
+"pontas/cad/engate-pont.svg",
+"pontas/cad/engate-soq.svg",
+"pontas/cad/extensao-abau.svg",
+"pontas/cad/extensao.svg",
+"pontas/cad/fenda-ph-comb.svg",
+"pontas/cad/junta.svg",
+"pontas/cad/pont-allen-14.svg",
+"pontas/cad/pont-allen-516.svg",
+"pontas/cad/pont-allen-716.svg",
+"pontas/cad/pont-allen-abau.svg",
+"pontas/cad/pont-fenda-14.svg",
+"pontas/cad/pont-fenda-716.svg",
+"pontas/cad/pont-fenda-auto.svg",
+"pontas/cad/pont-fenda-guia-cil.svg",
+"pontas/cad/pont-fenda-guia-conico.svg",
+"pontas/cad/pont-ph-14.svg",
+"pontas/cad/pont-ph-3mm.svg",
+"pontas/cad/pont-ph-5mm.svg",
+"pontas/cad/pont-ph-716.svg",
+"pontas/cad/pont-ph-auto.svg",
+"pontas/cad/pont-ph-dupla-14.svg",
+"pontas/cad/pont-ph-dupla-5mm.svg",
+"pontas/cad/pont-ph-guia-conico.svg",
+"pontas/cad/pont-ph-hios.svg",
+"pontas/cad/pont-ph-longa-14.svg",
+"pontas/cad/pont-pz-14.svg",
+"pontas/cad/pont-torqset.svg",
+"pontas/cad/pont-tx-14.svg",
+"pontas/cad/pont-tx-3mm.svg",
+"pontas/cad/pont-tx-716.svg",
+"pontas/cad/pont-tx-furo-14.svg",
+"pontas/cad/pont-tx-hios.svg",
+"pontas/cad/pont-tx-telhado.svg",
+"pontas/cad/reducao.svg",
+"pontas/cad/soq-allen-1.svg",
+"pontas/cad/soq-allen-112.svg",
+"pontas/cad/soq-allen-12.svg",
+"pontas/cad/soq-allen-14.svg",
+"pontas/cad/soq-allen-34.svg",
+"pontas/cad/soq-allen-38.svg",
+"pontas/cad/soq-allen-abau-12.svg",
+"pontas/cad/soq-allen-abau-38.svg",
+"pontas/cad/soq-art-12.svg",
+"pontas/cad/soq-art-34.svg",
+"pontas/cad/soq-art-38.svg",
+"pontas/cad/soq-art-longo.svg",
+"pontas/cad/soq-art-mola-12.svg",
+"pontas/cad/soq-art-mola-38.svg",
+"pontas/cad/soq-catraca.svg",
+"pontas/cad/soq-estr-curto-1.svg",
+"pontas/cad/soq-estr-curto-12.svg",
+"pontas/cad/soq-estr-curto-14.svg",
+"pontas/cad/soq-estr-curto-34.svg",
+"pontas/cad/soq-estr-curto-38.svg",
+"pontas/cad/soq-estr-longo-1.svg",
+"pontas/cad/soq-estr-longo-12.svg",
+"pontas/cad/soq-estr-longo-14.svg",
+"pontas/cad/soq-estr-longo-34.svg",
+"pontas/cad/soq-estr-longo-38.svg",
+"pontas/cad/soq-fenda.svg",
+"pontas/cad/soq-hitorque.svg",
+"pontas/cad/soq-ima.svg",
+"pontas/cad/soq-parede-fina-12.svg",
+"pontas/cad/soq-pesado-112.svg",
+"pontas/cad/soq-pesado-212.svg",
+"pontas/cad/soq-phillips.svg",
+"pontas/cad/soq-prisioneiro.svg",
+"pontas/cad/soq-qxq-12.svg",
+"pontas/cad/soq-qxq-38.svg",
+"pontas/cad/soq-rbx-12.svg",
+"pontas/cad/soq-rbx-34.svg",
+"pontas/cad/soq-rbx-38.svg",
+"pontas/cad/soq-ribe.svg",
+"pontas/cad/soq-scania.svg",
+"pontas/cad/soq-sext-curto-1.svg",
+"pontas/cad/soq-sext-curto-12.svg",
+"pontas/cad/soq-sext-curto-14.svg",
+"pontas/cad/soq-sext-curto-34.svg",
+"pontas/cad/soq-sext-curto-38.svg",
+"pontas/cad/soq-sext-longo-1.svg",
+"pontas/cad/soq-sext-longo-12.svg",
+"pontas/cad/soq-sext-longo-14.svg",
+"pontas/cad/soq-sext-longo-34.svg",
+"pontas/cad/soq-sext-longo-38.svg",
+"pontas/cad/soq-tx-12.svg",
+"pontas/cad/soq-tx-14.svg",
+"pontas/cad/soq-tx-38.svg",
+"pontas/cad/soq-txi-12.svg",
+"pontas/cad/soq-txi-14.svg",
+"pontas/cad/soq-txi-34.svg",
+"pontas/cad/soq-txi-38.svg",
+"pontas/cad/soq-xzn.svg",
+"pontas/cad/suporte-14.svg",
+"pontas/cad/suporte-mag.svg",
+"pontas/css/app.css",
+"pontas/data/pontas.js",
+"pontas/img/adapt-bits-a.jpg",
+"pontas/img/adapt-bits-b.jpg",
+"pontas/img/adapt-bits-mag.jpg",
+"pontas/img/adapt-soq.jpg",
+"pontas/img/bit-allen-14.jpg",
+"pontas/img/bit-allen-516.jpg",
+"pontas/img/bit-allen-716.jpg",
+"pontas/img/bit-fenda-14.jpg",
+"pontas/img/bit-fenda-516.jpg",
+"pontas/img/bit-fenda-716.jpg",
+"pontas/img/bit-pentalob.jpg",
+"pontas/img/bit-ph-516.jpg",
+"pontas/img/bit-ph-716.jpg",
+"pontas/img/bit-ph-quadrado.jpg",
+"pontas/img/bit-ph-rosca.jpg",
+"pontas/img/bit-ph-sext-14.jpg",
+"pontas/img/bit-ph-torn-14.jpg",
+"pontas/img/bit-pz-sext-14.jpg",
+"pontas/img/bit-pz-torn-14.jpg",
+"pontas/img/bit-torqset.jpg",
+"pontas/img/bit-triwing.jpg",
+"pontas/img/bit-tx-14.jpg",
+"pontas/img/bit-tx-516.jpg",
+"pontas/img/bit-tx-716.jpg",
+"pontas/img/bit-tx-furo-14.jpg",
+"pontas/img/bit-tx-rosca.jpg",
+"pontas/img/bit-xzn.jpg",
+"pontas/img/canhao-art-mola.jpg",
+"pontas/img/canhao-art.jpg",
+"pontas/img/canhao-bosch.jpg",
+"pontas/img/canhao-ima.jpg",
+"pontas/img/canhao-tx-int.jpg",
+"pontas/img/canhao.jpg",
+"pontas/img/chave-biela.jpg",
+"pontas/img/chave-l-ribe.jpg",
+"pontas/img/chave-l-tx-longa.jpg",
+"pontas/img/chave-l-tx.jpg",
+"pontas/img/chave-l-xzn.jpg",
+"pontas/img/chave-suporte-cabo.jpg",
+"pontas/img/chave-t-sext.jpg",
+"pontas/img/chave-t-suporte.jpg",
+"pontas/img/chave-t-tx.jpg",
+"pontas/img/chave-z-fenda.jpg",
+"pontas/img/chave-z-ph.jpg",
+"pontas/img/engate-pont.jpg",
+"pontas/img/engate-soq.jpg",
+"pontas/img/extensao-abau.jpg",
+"pontas/img/extensao.jpg",
+"pontas/img/favicon.png",
+"pontas/img/fenda-ph-comb.jpg",
+"pontas/img/junta.jpg",
+"pontas/img/logo-feromax-branco.png",
+"pontas/img/logo-feromax.png",
+"pontas/img/pont-allen-14.jpg",
+"pontas/img/pont-allen-516.jpg",
+"pontas/img/pont-allen-716.jpg",
+"pontas/img/pont-allen-abau.jpg",
+"pontas/img/pont-fenda-14.jpg",
+"pontas/img/pont-fenda-716.jpg",
+"pontas/img/pont-fenda-auto.jpg",
+"pontas/img/pont-fenda-guia-cil.jpg",
+"pontas/img/pont-fenda-guia-conico.jpg",
+"pontas/img/pont-ph-14.jpg",
+"pontas/img/pont-ph-3mm.jpg",
+"pontas/img/pont-ph-5mm.jpg",
+"pontas/img/pont-ph-716.jpg",
+"pontas/img/pont-ph-auto.jpg",
+"pontas/img/pont-ph-dupla-14.jpg",
+"pontas/img/pont-ph-dupla-5mm.jpg",
+"pontas/img/pont-ph-guia-conico.jpg",
+"pontas/img/pont-ph-hios.jpg",
+"pontas/img/pont-ph-longa-14.jpg",
+"pontas/img/pont-pz-14.jpg",
+"pontas/img/pont-torqset.jpg",
+"pontas/img/pont-tx-14.jpg",
+"pontas/img/pont-tx-3mm.jpg",
+"pontas/img/pont-tx-716.jpg",
+"pontas/img/pont-tx-furo-14.jpg",
+"pontas/img/pont-tx-hios.jpg",
+"pontas/img/pont-tx-telhado.jpg",
+"pontas/img/reducao.jpg",
+"pontas/img/soq-allen-1.jpg",
+"pontas/img/soq-allen-112.jpg",
+"pontas/img/soq-allen-12.jpg",
+"pontas/img/soq-allen-14.jpg",
+"pontas/img/soq-allen-34.jpg",
+"pontas/img/soq-allen-38.jpg",
+"pontas/img/soq-allen-abau-12.jpg",
+"pontas/img/soq-allen-abau-38.jpg",
+"pontas/img/soq-art-12.jpg",
+"pontas/img/soq-art-34.jpg",
+"pontas/img/soq-art-38.jpg",
+"pontas/img/soq-art-longo.jpg",
+"pontas/img/soq-art-mola-12.jpg",
+"pontas/img/soq-art-mola-38.jpg",
+"pontas/img/soq-catraca.jpg",
+"pontas/img/soq-estr-curto-1.jpg",
+"pontas/img/soq-estr-curto-12.jpg",
+"pontas/img/soq-estr-curto-14.jpg",
+"pontas/img/soq-estr-curto-34.jpg",
+"pontas/img/soq-estr-curto-38.jpg",
+"pontas/img/soq-estr-longo-1.jpg",
+"pontas/img/soq-estr-longo-12.jpg",
+"pontas/img/soq-estr-longo-14.jpg",
+"pontas/img/soq-estr-longo-34.jpg",
+"pontas/img/soq-estr-longo-38.jpg",
+"pontas/img/soq-fenda.jpg",
+"pontas/img/soq-hitorque.jpg",
+"pontas/img/soq-ima.jpg",
+"pontas/img/soq-parede-fina-12.jpg",
+"pontas/img/soq-pesado-112.jpg",
+"pontas/img/soq-pesado-212.jpg",
+"pontas/img/soq-phillips.jpg",
+"pontas/img/soq-prisioneiro.jpg",
+"pontas/img/soq-qxq-12.jpg",
+"pontas/img/soq-qxq-38.jpg",
+"pontas/img/soq-rbx-12.jpg",
+"pontas/img/soq-rbx-34.jpg",
+"pontas/img/soq-rbx-38.jpg",
+"pontas/img/soq-ribe.jpg",
+"pontas/img/soq-scania.jpg",
+"pontas/img/soq-sext-curto-1.jpg",
+"pontas/img/soq-sext-curto-12.jpg",
+"pontas/img/soq-sext-curto-14.jpg",
+"pontas/img/soq-sext-curto-34.jpg",
+"pontas/img/soq-sext-curto-38.jpg",
+"pontas/img/soq-sext-longo-1.jpg",
+"pontas/img/soq-sext-longo-12.jpg",
+"pontas/img/soq-sext-longo-14.jpg",
+"pontas/img/soq-sext-longo-34.jpg",
+"pontas/img/soq-sext-longo-38.jpg",
+"pontas/img/soq-tx-12.jpg",
+"pontas/img/soq-tx-14.jpg",
+"pontas/img/soq-tx-38.jpg",
+"pontas/img/soq-txi-12.jpg",
+"pontas/img/soq-txi-14.jpg",
+"pontas/img/soq-txi-34.jpg",
+"pontas/img/soq-txi-38.jpg",
+"pontas/img/soq-xzn.jpg",
+"pontas/img/suporte-14.jpg",
+"pontas/img/suporte-mag.jpg",
+"pontas/index.html",
+"pontas/js/app.js",
+"pontas/js/cad.js",
+"pontas/js/pdf.js",
+"pontas/lib/jspdf.umd.min.js",
+"pontas/lib/svg2pdf.umd.min.js"
 ];
-const ESPERA_REDE_MS = 8000;
+const REDE = /(^|\/)(index\.html|catalogo\.enc\.txt|estoque\.enc\.txt|estoque-versao\.json|pontas\.json|versao\.json|manifest\.webmanifest)?$/;
+const ESPERA_REDE_MS = 6000;
 
 self.addEventListener("install", (e) => {
-  // cache: "reload" ignora o cache HTTP do navegador, senão a versão nova poderia guardar arquivos antigos
-  e.waitUntil(caches.open(VERSAO)
-    .then((c) => c.addAll(ESSENCIAIS.map((u) => new Request(u, { cache: "reload" }))))
-    .then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSAO).then((c) => Promise.all(ESSENCIAIS.map((u) =>
+    fetch(new Request(u, { cache: "reload" })).then((r) => { if (r.ok) return c.put(u, r); }).catch(() => {})
+  ))).then(() => self.skipWaiting()));
 });
-
 self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((nomes) => Promise.all(nomes.filter((n) => n !== VERSAO).map((n) => caches.delete(n))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil(caches.keys().then((n) => Promise.all(n.filter((x) => x !== VERSAO).map((x) => caches.delete(x)))).then(() => self.clients.claim()));
 });
-
 function redePrimeiro(req) {
   return caches.open(VERSAO).then((cache) => {
-    // no-cache: sempre confere com o servidor (resposta 304 é rápida), em vez de confiar no cache HTTP
-    const rede = fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then((resp) => {
-      if (resp.ok) cache.put(req, resp.clone());
-      return resp;
-    });
-    const limite = new Promise((ok) => setTimeout(ok, ESPERA_REDE_MS));
-    // Rede lenta em campo: depois do limite, entrega o que estiver no cache.
-    return Promise.race([rede, limite.then(() => cache.match(req, { ignoreSearch: true }).then((r) => r || rede))])
-      .catch(() => cache.match(req, { ignoreSearch: true }))
-      .then((r) => r || cache.match("index.html"));
+    const rede = fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then((r) => { if (r.ok) cache.put(req.url.split("?")[0], r.clone()); return r; });
+    const limite = new Promise((ok) => setTimeout(ok, ESPERA_REDE_MS)).then(() => cache.match(req, { ignoreSearch: true }).then((r) => r || rede));
+    return Promise.race([rede, limite]).catch(() => cache.match(req, { ignoreSearch: true }))
+      .then((r) => r || cache.match(req, { ignoreSearch: true })).then((r) => r || (req.mode === "navigate" ? cache.match("index.html") : Response.error()));
   });
 }
-
-function cachePrimeiro(req) {
-  return caches.open(VERSAO).then((cache) =>
-    cache.match(req).then((r) => r || fetch(req).then((resp) => {
-      if (resp.ok || resp.type === "opaque") cache.put(req, resp.clone());
-      return resp;
-    }))
-  );
+function cachePrimeiro(req, chave) {
+  return caches.open(VERSAO).then((cache) => cache.match(chave || req, { ignoreSearch: !chave }).then((r) => r || fetch(req).then((resp) => {
+    if (resp.ok || resp.type === "opaque") cache.put(chave || req.url.split("?")[0], resp.clone());
+    return resp;
+  })));
 }
-
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin === self.location.origin && url.pathname.endsWith("/versao.json")) return;
-  if (url.origin === self.location.origin) {
-    e.respondWith(redePrimeiro(req));
-  } else if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
-    e.respondWith(cachePrimeiro(req));
+  if (url.origin === location.origin) {
+    const caminho = url.pathname.slice(new URL(self.registration.scope).pathname.length);
+    if (/offline\.txt$/.test(caminho)) return;            // arquivo para baixar: sempre da rede
+    if (req.mode === "navigate" || REDE.test(caminho)) return e.respondWith(redePrimeiro(req));
+    return e.respondWith(cachePrimeiro(req));
   }
+  if (/fonts\.(googleapis|gstatic)\.com$|cdnjs\.cloudflare\.com$/.test(url.hostname)) e.respondWith(cachePrimeiro(req, req.url));
 });

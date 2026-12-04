@@ -1,7 +1,7 @@
 {
-  "name": "Catálogo Interativo Kilews",
-  "short_name": "Catálogo Kilews",
-  "description": "Simulador de aperto e catálogo Kilews 2026 para a equipe Feromax.",
+  "name": "Catálogo Feromax",
+  "short_name": "Catálogo Feromax",
+  "description": "Kilews, SHI-TEN, pontas e estoque num catálogo só, para a equipe Feromax.",
   "lang": "pt-BR",
   "id": "./",
   "start_url": "./",
@@ -9,7 +9,7 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#EDEDEB",
-  "theme_color": "#E30512",
+  "theme_color": "#1B1C1E",
   "icons": [
     {
       "src": "icons/icon-192.png",

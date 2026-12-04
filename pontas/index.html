@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Catálogo Interativo de Pontas · Grupo Feromax</title>
+<meta name="description" content="Catálogo interativo de pontas, bits e ponteiras do Grupo Feromax, com desenho técnico e ficha em PDF.">
+<meta name="theme-color" content="#0057FF">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap">
+<link rel="stylesheet" href="css/app.css?v=202612032040">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <img class="logo" src="img/logo-feromax.png" alt="Grupo Feromax" width="174" height="30">
+    <div class="top-actions">
+      <button class="btn ghost" id="btnFiltros" type="button" aria-expanded="false" aria-controls="filtros">Filtros</button>
+      <button class="btn" id="btnSel" type="button" aria-controls="sheet">Seleção <span class="count" id="selCount">0</span></button>
+    </div>
+  </div>
+</header>
+<div class="faixa"><div class="faixa-in"><h1 id="titSec">Ponteiras e Bits</h1><p>Catálogo interativo · ficha técnica e desenho CAD</p></div>
+  <nav class="secoes" aria-label="Seções do catálogo"><div class="secoes-in" id="secoes"></div></nav></div>
+<div class="wrap">
+  <div class="grid">
+    <form class="panel filters" id="filtros" autocomplete="off" onsubmit="return false">
+      <fieldset id="fsPerfil">
+        <legend id="lgPerfil">Perfil da ponta</legend>
+        <div class="perfis" id="perfis"></div>
+      </fieldset>
+      <fieldset id="fsTipo">
+        <legend>Tipo</legend>
+        <div class="seg" id="tipoSeg">
+          <input type="radio" name="tipo" id="t-all" value="" checked><label for="t-all">Todos</label>
+          <input type="radio" name="tipo" id="t-bit" value="bit"><label for="t-bit">Bits</label>
+          <input type="radio" name="tipo" id="t-pont" value="ponteira"><label for="t-pont">Ponteiras</label>
+          <input type="radio" name="tipo" id="t-sup" value="suporte"><label for="t-sup">Suportes</label>
+        </div>
+      </fieldset>
+      <div class="row2">
+        <label>Encaixe
+          <select id="enc">
+            <option value="">Todos</option>
+            <option value="sext-1/4">Sextavado 1/4"</option>
+            <option value="sext-5/16">Sextavado 5/16"</option>
+            <option value="sext-7/16">Sextavado 7/16"</option>
+            <option value="sext-5mm">Sextavado 5 mm</option>
+            <option value="sext-3mm">Sextavado 3 mm</option>
+            <option value="hios">Hios</option>
+            <option value="automatico">Automático</option>
+            <option value="rosca">Rosca</option>
+            <option value="quadrado-8mm">Quadrado 8 mm</option>
+          </select>
+        </label>
+        <label>Parafuso do cliente
+          <select id="paraf">
+            <option value="">Qualquer</option>
+          </select>
+        </label>
+      </div>
+      <div class="row2">
+        <label>Medida
+          <select id="tam"><option value="">Todas</option></select>
+        </label>
+        <label>Comprimento
+          <select id="comp"><option value="">Todos</option></select>
+        </label>
+      </div>
+      <p class="hint" id="parafHint" hidden>O filtro de parafuso mostra só os itens que têm a faixa de parafuso indicada no catálogo.</p>
+      <button class="btn ghost small" type="button" id="limpar">Limpar filtros</button>
+    </form>
+
+    <main class="results" id="results" aria-live="polite">
+      <div class="busca"><input type="search" id="q" placeholder="Buscar em todo o catálogo (ex.: E6281, T20, 131298, 1/2)" aria-label="Buscar"></div>
+      <p id="resumo" class="res-count"></p>
+      <div id="lista"></div>
+    </main>
+  </div>
+
+</div>
+<footer class="foot">
+  Dados do Catálogo de Produtos Feromax 2023 (seções Ponteiras e Bits e Suporte para Bits). Desenhos sem escala.
+</footer>
+
+<!-- Detalhe do item -->
+<dialog id="det" class="modal" aria-labelledby="detTitle">
+  <div class="modal-in">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow" id="detFam"></div>
+        <h2 id="detTitle"></h2>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Fechar">✕</button>
+    </div>
+    <div class="det-body">
+      <div class="det-top">
+        <div>
+          <ul class="feat" id="detFeat"></ul>
+          <table class="specs" id="detSpecs" style="margin-top:14px"></table>
+        </div>
+        <div class="foto"><img id="detImg" alt=""></div>
+      </div>
+      <div>
+        <h3 class="sec-title">Desenho técnico</h3>
+        <div class="drawing" id="detDraw"></div>
+      </div>
+      <div id="detNotes" class="notes"></div>
+      <div>
+        <h3 class="sec-title">Outras medidas desta família</h3>
+        <div class="chips" id="detIrmaos"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="detAdd">Adicionar à seleção</button>
+      <button class="btn ghost" type="button" id="detKit" hidden>+ Kit do cliente</button>
+      <button class="btn ghost" type="button" id="detPdf">Ficha em PDF</button>
+      <button class="btn ghost" type="button" id="detDxf">Baixar DXF (CAD)</button>
+      <button class="btn ghost" type="button" id="detShare" hidden>Compartilhar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Seleção -->
+<dialog id="sheet" class="modal sheet" aria-labelledby="sheetTitle">
+  <div class="modal-in">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">Ficha técnica para o cliente</div>
+        <h2 id="sheetTitle">Seleção</h2>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Fechar">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div id="selList"></div>
+      <details class="dados" id="dadosCli" open>
+        <summary>Cliente</summary>
+        <div class="row2">
+          <label>Empresa / cliente<input id="cliEmpresa" placeholder="Ex.: Unilumim do Brasil"></label>
+          <label>Aos cuidados de<input id="cliContato" placeholder="Nome do contato"></label>
+        </div>
+        <label>Observações<textarea id="cliObs" rows="2" placeholder="Aplicação, parafuso, máquina…"></textarea></label>
+      </details>
+      <details class="dados" id="dadosVend">
+        <summary>Seus dados no rodapé</summary>
+        <div class="row2">
+          <label>Nome<input id="vNome"></label>
+          <label>Empresa<input id="vEmp"></label>
+          <label>E-mail<input id="vEmail" type="email"></label>
+          <label>WhatsApp<input id="vZap" inputmode="tel"></label>
+        </div>
+      </details>
+      <p class="status" id="selStatus" role="status"></p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="selPdf">Gerar PDF</button>
+      <button class="btn ghost" type="button" id="selShare" hidden>Compartilhar PDF</button>
+      <button class="btn ghost" type="button" id="selLink">Copiar link</button>
+      <button class="btn ghost danger" type="button" id="selClear">Limpar</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="pdfStage" aria-hidden="true"></div>
+
+<script>
+// Catálogo Feromax: estoque nas pontas e downloads pelo app (PDF e DXF)
+(function () {
+  // downloads: dentro do app o link de download direto é bloqueado; entrega o arquivo para a página de entrada salvar
+  function salvador() {
+    var w = window;
+    try { while (w !== w.parent) { w = w.parent; if (w.__kwSalvar) return w.__kwSalvar; } } catch (e) {}
+    return null;
+  }
+  var clique = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    var a = this, s = salvador();
+    if (s && a.download && /^blob:/.test(a.href)) {
+      fetch(a.href).then(function (r) { return r.blob(); }).then(function (b) { s(b, a.download); });
+      return;
+    }
+    return clique.call(a);
+  };
+  // tema claro/escuro igual ao do app
+  function tema() {
+    var t = null, w = window;
+    try { while (w !== w.parent && !t) { w = w.parent; t = w.document.documentElement.getAttribute('data-theme'); } } catch (e) {}
+    if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
+  }
+  tema(); try { var w0 = window.parent; while (w0) { new MutationObserver(tema).observe(w0.document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); if (w0 === w0.parent) break; w0 = w0.parent; } } catch (e) {}
+  // estoque: o catálogo já abriu o arquivo com a senha da equipe; as pontas leem de lá
+  var idx = {};
+  function carregar(j) {
+    idx = {};
+    (j && j.itens || []).forEach(function (o) {
+      var k = String(o.c).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!idx[k]) idx[k] = []; idx[k].push(o);
+    });
+  }
+  function dados() { try { return window.parent.__fxEstData || null; } catch (e) { return null; } }
+  var j0 = dados();
+  if (j0) carregar(j0);
+  else { var n = 0, t = setInterval(function () { var j = dados(); if (j || ++n > 40) { clearInterval(t); if (j) { carregar(j); if (window.__fxRerender) window.__fxRerender(); } } }, 500); }
+  function de(ref) { return idx[String(ref).toUpperCase().replace(/[^A-Z0-9]/g, '')] || []; }
+  function soma(l, f) { return l.reduce(function (a, o) { return a + (o[f] || 0); }, 0); }
+  function dBR(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) : ''; }
+  function n(v) { return Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 }); }
+  window.FX_EST = {
+    q: function (ref) { return soma(de(ref), 'qe'); },
+    txt: function (ref) {
+      var l = de(ref); if (!l.length) return 'Sem estoque';
+      var t = soma(l, 'qe') > 0 ? n(soma(l, 'qe')) + ' disponível' + (soma(l, 'qe') > 1 ? 'is' : '') : (soma(l, 'q') > 0 ? 'Reservado' : 'Sem estoque');
+      var rc = soma(l, 'rc'); if (rc) t += ' · +' + n(rc) + (l.some(function (o) { return o.ra; }) ? ' atrasado' : ' chega') + ' ' + dBR(l.map(function (o) { return o.rd; }).filter(Boolean).sort()[0]);
+      return t;
+    },
+    html: function (ref) {
+      var l = de(ref), h = '';
+      if (soma(l, 'qe') > 0) h += '<span class="ok">' + n(soma(l, 'qe')) + ' em estoque</span>';
+      else h += '<span>' + (soma(l, 'q') > 0 ? 'Reservado' : 'Sem estoque') + '</span>';
+      var rc = soma(l, 'rc'), atr = l.some(function (o) { return o.ra; });
+      if (rc) h += '<span class="' + (atr ? 'atr' : 'rec') + '">+' + n(rc) + (atr ? ' atrasado ' : ' chega ') + dBR(l.map(function (o) { return o.rd; }).filter(Boolean).sort()[0]) + '</span>';
+      return '<div class="fx-est">' + h + '</div>';
+    }
+  };
+})();
+// Catálogo Feromax: botão "+ Kit do cliente" na ficha da ponta
+(function () {
+  function kit() { var w = window; try { while (w !== w.parent) { w = w.parent; if (w.__fxKit) return w.__fxKit; } } catch (e) {} return null; }
+  var kitRef = null;
+  window.__fxKitBtn = function (ref) {
+    kitRef = ref; var b = document.getElementById('detKit'), k = kit(); if (!b) return;
+    if (!k) { b.hidden = true; return; }
+    if (!b.__fx) { b.__fx = 1; b.addEventListener('click', function () { var k2 = kit(); if (k2 && kitRef) { k2.alternar('p', kitRef); window.__fxKitBtn(kitRef); } }); }
+    var on = k.tem('p', ref); b.hidden = false; b.textContent = on ? '✓ No kit do cliente' : '+ Kit do cliente'; b.classList.toggle('ghost', !on);
+  };
+  window.__fxKitSync = function () { if (kitRef) window.__fxKitBtn(kitRef); };
+})();
+
+</script>
+<script src="data/pontas.js?v=202612032040"></script>
+<script src="js/cad.js?v=202612032040"></script>
+<script src="lib/jspdf.umd.min.js?v=202612032040" defer></script>
+<script src="lib/svg2pdf.umd.min.js?v=202612032040" defer></script>
+<script src="js/pdf.js?v=202612032040" defer></script>
+<script src="js/app.js?v=202612032040" defer></script>
+</body>
+</html>
